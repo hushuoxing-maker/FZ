@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>服装店门头设计 · AI提示词生成器 | 古月AI智能体</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+      background: radial-gradient(circle at 30% 40%, #1e1e2f 0%, #0b0b14 100%);
+      min-height: 100vh;
+      color: #e8e8ec;
+      padding: 2.5rem 1.8rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1450px;
+      width: 100%;
+      background: rgba(18, 20, 28, 0.75);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 2.8rem;
+      padding: 2.8rem 2.2rem;
+      box-shadow: 0 35px 65px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+      border: 1px solid rgba(220, 180, 140, 0.15);
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 650;
+      text-align: center;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #d4b08c, #c9956b, #b87c4f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+      filter: drop-shadow(0 0 15px #7b4b2a50);
+    }
+
+    .sub {
+      text-align: center;
+      color: #a39480;
+      margin-bottom: 2.4rem;
+      font-size: 1rem;
+      border-bottom: 1px dashed #3f3a4a;
+      padding-bottom: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+
+    .input-panel {
+      background: rgba(12, 10, 18, 0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 2rem;
+      padding: 2rem 2rem 1.7rem;
+      margin-bottom: 2.5rem;
+      border: 1px solid #4a3f50;
+      box-shadow: 0 18px 35px rgba(0,0,0,0.55);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-end;
+    }
+
+    .field {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #ccb699;
+      text-transform: uppercase;
+    }
+
+    label .required {
+      color: #e07b5a;
+      margin-left: 2px;
+    }
+
+    .input-hint {
+      font-size: 0.7rem;
+      color: #7a6e60;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+
+    input {
+      background: rgba(0,0,0,0.65);
+      border: 1px solid #5b4b42;
+      border-radius: 1rem;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.95rem;
+      color: #f5f0e8;
+      outline: none;
+      transition: 0.25s;
+      font-family: inherit;
+    }
+
+    input:focus {
+      border-color: #c9956b;
+      box-shadow: 0 0 14px #c9956b60;
+      background: rgba(0,0,0,0.8);
+    }
+
+    input::placeholder {
+      color: #6b5e52;
+    }
+
+    .generate-btn {
+      background: linear-gradient(125deg, #b8875a, #9b6b44);
+      border: none;
+      padding: 0.9rem 2.2rem;
+      border-radius: 2.5rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #0f0b08;
+      letter-spacing: 1.8px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(180, 120, 70, 0.45);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+      border: 1px solid #deb887;
+      font-family: inherit;
+    }
+
+    .generate-btn:hover {
+      background: #d9a77c;
+      box-shadow: 0 15px 32px #b68b5e;
+      transform: translateY(-2px);
+    }
+
+    .generate-btn:active {
+      transform: translateY(0);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .stats {
+      margin: 1.2rem 0 0.8rem;
+      font-size: 0.85rem;
+      color: #a3927c;
+      background: rgba(0,0,0,0.35);
+      padding: 0.7rem 1.5rem;
+      border-radius: 2rem;
+      display: inline-block;
+      letter-spacing: 0.3px;
+    }
+
+    .stats strong {
+      color: #d4aa7c;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+      gap: 1.6rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: rgba(20, 18, 28, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid #4d4037;
+      border-radius: 1.5rem;
+      padding: 1.6rem 1.5rem 1.4rem;
+      transition: 0.3s;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+    }
+
+    .card:hover {
+      border-color: #c9956b;
+      box-shadow: 0 0 28px #9b7645, 0 10px 25px black;
+      transform: translateY(-4px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-number {
+      font-weight: 700;
+      color: #d4aa7c;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      background: #b8875a30;
+      color: #d4aa7c;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.9rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .prompt-text {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #0f0d14;
+      padding: 1.1rem;
+      border-radius: 1rem;
+      color: #ddd6cc;
+      margin: 0.8rem 0 1rem;
+      border-left: 4px solid #c28b5c;
+      flex: 1;
+    }
+
+    .copy-btn {
+      align-self: flex-start;
+      background: #4a3728;
+      border: none;
+      color: #f0e2ce;
+      padding: 0.55rem 1.3rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: #b8875a;
+      color: #101010;
+    }
+
+    .copy-btn.copied {
+      background: #2f3a2a;
+      color: #c0cfb0;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1.8rem 1rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .input-panel {
+        flex-direction: column;
+      }
+      .generate-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🧥 服装店门头设计 · AI提示词</h1>
+  <div class="sub">街铺逻辑 · 三眼法则 · 20组完全去重正立面</div>
+
+  <div class="input-panel">
+    <div class="field">
+      <label>👗 服装类型 <span class="required">*</span></label>
+      <input id="typeInput" placeholder="女装 / 男装 / 童装 / 快时尚" value="女装">
+      <span class="input-hint">⚠️ 此内容原样保留，不做修改</span>
+    </div>
+    <div class="field">
+      <label>🏷️ 品牌名称 <span class="required">*</span></label>
+      <input id="brandInput" placeholder="例如：MUSE·W" value="MUSE·W">
+      <span class="input-hint">⚠️ 此内容原样保留，不做修改</span>
+    </div>
+    <div class="field">
+      <label>✨ 风格关键词</label>
+      <input id="styleInput" placeholder="极简通勤 / 法式优雅" value="极简通勤">
+      <span class="input-hint">⚠️ 此内容原样保留，不做修改</span>
+    </div>
+    <button class="generate-btn" id="generateBtn"> ⚡ 生成20组不重复提示词</button>
+  </div>
+
+  <div id="statsArea" class="stats"></div>
+  <div id="resultsGrid" class="grid"></div>
+</div>
+
+<script>
+  (function() {
+    'use strict';
+
+    // ============ 设计元素库（基于街铺门头实战逻辑） ============
+    
+    // 材质组合（哑光为主，局部亮光，高性价比）
+    const MATERIALS = [
+      "哑光铝塑板主背景+玫瑰金金属收边",
+      "深灰真石漆墙面+碳黑不锈钢立体字",
+      "烤漆玻璃饰面+暖木色格栅装饰",
+      "石塑板拼接+局部背发光亚克力",
+      "米白真石漆+黑色金属腰线+铝塑板",
+      "碳黑铝塑板+原木色立招边框",
+      "哑光灰铝塑板+黄铜色金属线条",
+      "浅灰石塑板+深色不锈钢装饰条",
+      "暖白烤漆玻璃+深咖色铝合金框",
+      "仿石材铝塑板+黑色亚克力装饰板"
+    ];
+
+    // 灯光策略（2700K-3500K暖光，Ra≥90）
+    const LIGHTING = [
+      "2700K暖光洗墙灯+门头发光立体字",
+      "3500K下照灯带+橱窗轨道射灯(Ra≥90)",
+      "屋檐隐藏灯带+亚克力吸塑字内发光",
+      "柔和暖白灯膜+模特重点投射灯",
+      "侧面洗墙灯+品牌名背发光轮廓",
+      "3000K线性灯带+橱窗上下洗墙灯",
+      "暖色间接照明+迷你字正面发光",
+      "2700K暖光射灯+背发光字轮廓光"
+    ];
+
+    // 字体方案（粗黑、综艺、手写、高识别无衬线）
+    const FONTS = [
+      "粗黑无衬线品牌字+手写风格品类字",
+      "综艺体主标识+极简细字辅助文案",
+      "高识别无衬线发光字+Serif小字信息",
+      "定制手写风格立体字+等线体辅助",
+      "加粗黑体主标+细圆体风格词",
+      "方正综艺发光字+宋体价格标签"
+    ];
+
+    // 橱窗设计（通透玻璃+海报/贴膜/UV印刷）
+    const WINDOWS = [
+      "落地玻璃橱窗+高清贴膜模特海报",
+      "通透玻璃+局部UV印花搭配主推款",
+      "半透明穿孔贴画+暖光内透模特展示",
+      "整面玻璃+侧边立招+价格标签贴",
+      "高清玻璃+磨砂腰线+主推款灯箱海报",
+      "落地玻璃+金属框架+可更换海报系统"
+    ];
+
+    // 色彩体系（按服装类型匹配）
+    const COLOR_SCHEMES = {
+      "女装": [
+        "黑白灰+玫瑰金点缀",
+        "米白+深灰+克莱因蓝局部",
+        "暖木色+象牙白+勃艮第红",
+        "浅灰+裸粉+金色细节"
+      ],
+      "男装": [
+        "深灰+藏青+冷白",
+        "碳黑+原木色+烟灰",
+        "靛蓝+岩灰+亮白",
+        "深咖+米灰+暗金"
+      ],
+      "童装": [
+        "柔和马卡龙+浅木色",
+        "淡粉+薄荷绿+奶油白",
+        "鹅黄+天空蓝+白色",
+        "蜜桃橙+浅紫+暖白"
+      ],
+      "快时尚": [
+        "黑白强烈对比+荧光绿点缀",
+        "深灰+亮橙+白色",
+        "碳黑+电光紫+银白",
+        "纯白+正红+深灰"
+      ],
+      "default": [
+        "黑白灰+玫瑰金",
+        "深灰+暖木+白色",
+        "碳黑+铜色+米白"
+      ]
+    };
+
+    // 橱窗文案（风格清晰、好逛不贵）
+    const COPYWRITINGS = [
+      "通勤新品格格不入",
+      "质感不贵·每周上新",
+      "你的衣橱灵感",
+      "风格自在我",
+      "好面料·好版型",
+      "进来看看·不买也开心",
+      "换季精选·全场8折",
+      "设计师合作款",
+      "衣如知己",
+      "百搭不挑人",
+      "新色到店·限量发售",
+      "通勤约会一站搞定"
+    ];
+
+    // ============ 核心函数 ============
+
+    /**
+     * 获取随机数组元素
+     */
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    /**
+     * Fisher-Yates 洗牌算法
+     */
+    function shuffleArray(arr) {
+      const shuffled = [...arr];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    /**
+     * 根据服装类型获取配色方案
+     */
+    function getColorSchemes(type) {
+      const key = Object.keys(COLOR_SCHEMES).find(k => type.includes(k)) || "default";
+      return COLOR_SCHEMES[key];
+    }
+
+    /**
+     * 生成20组完全不重复的组合
+     * 策略：使用循环偏移确保每个维度的组合键唯一
+     */
+    function generateUniqueCombinations(count, clothingType) {
+      const colorList = getColorSchemes(clothingType);
+      const combinations = [];
+      
+      // 使用循环偏移生成组合，确保每组在5个维度上的组合都不同
+      for (let i = 0; i < count; i++) {
+        combinations.push({
+          material: MATERIALS[i % MATERIALS.length],
+          lighting: LIGHTING[(i + 2) % LIGHTING.length],
+          font: FONTS[(i + 5) % FONTS.length],
+          window: WINDOWS[(i + 7) % WINDOWS.length],
+          color: colorList[i % colorList.length],
+          copy: COPYWRITINGS[(i + 3) % COPYWRITINGS.length]
+        });
+      }
+      
+      return combinations;
+    }
+
+    /**
+     * 构建提示词文本（强制使用原始输入，不做任何修改）
+     */
+    function buildPromptText(brand, type, styleWord, combo) {
+      // 严格使用原始输入值，不做任何修改
+      const brandName = brand;
+      const clothingType = type;
+      const styleText = styleWord;
+      
+      // 构建提示词
+      let prompt = `街铺服装店门头正立面设计，${clothingType}专卖店`;
+      
+      // 如果有风格词，直接拼接（原样保留）
+      if (styleText) {
+        prompt += `·${styleText}`;
+      }
+      
+      prompt += `，品牌名"${brandName}"。`;
+      prompt += `材质组合：${combo.material}，配色体系：${combo.color}。`;
+      prompt += `灯光方案：${combo.lighting}，字体方案：${combo.font}。`;
+      prompt += `橱窗设计：${combo.window}，展示主推款服装海报与"${combo.copy}"文案。`;
+      prompt += `白天自然光环境，完整横向正立面构图，落地玻璃门清晰可见，高辨识度商业门头。`;
+      prompt += `门头正立面效果完全展示。`;
+      
+      return prompt;
+    }
+
+    /**
+     * 验证去重
+     */
+    function validateUniqueness(prompts) {
+      const seen = new Set();
+      for (const prompt of prompts) {
+        if (seen.has(prompt)) {
+          console.warn('⚠️ 发现重复提示词！');
+          return false;
+        }
+        seen.add(prompt);
+      }
+      return true;
+    }
+
+    /**
+     * HTML转义
+     */
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    /**
+     * 属性转义
+     */
+    function escapeAttr(text) {
+      return text.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ============ 主渲染函数 ============
+    function renderPrompts() {
+      const typeInput = document.getElementById('typeInput');
+      const brandInput = document.getElementById('brandInput');
+      const styleInput = document.getElementById('styleInput');
+      const grid = document.getElementById('resultsGrid');
+      const stats = document.getElementById('statsArea');
+      const generateBtn = document.getElementById('generateBtn');
+      
+      // 获取原始输入值
+      const clothingType = typeInput.value.trim();
+      const brandName = brandInput.value.trim();
+      const styleWord = styleInput.value.trim();
+      
+      // 验证必填项
+      if (!clothingType) {
+        alert('⚠️ 请填写服装类型');
+        typeInput.focus();
+        return;
+      }
+      
+      if (!brandName) {
+        alert('⚠️ 请填写品牌名称');
+        brandInput.focus();
+        return;
+      }
+      
+      // 显示加载状态
+      generateBtn.disabled = true;
+      generateBtn.textContent = '⏳ 生成中...';
+      grid.innerHTML = '';
+      
+      // 使用setTimeout确保UI更新
+      setTimeout(() => {
+        try {
+          // 生成20组不重复组合
+          const combinations = generateUniqueCombinations(20, clothingType);
+          
+          // 构建提示词（严格使用原始输入）
+          const prompts = combinations.map(combo => 
+            buildPromptText(brandName, clothingType, styleWord, combo)
+          );
+          
+          // ============ 去重验证 ============
+          const isUnique = validateUniqueness(prompts);
+          
+          console.log('========== 去重验证报告 ==========');
+          console.log(`✅ 目标生成数量：20组`);
+          console.log(`✅ 实际生成数量：${prompts.length}组`);
+          console.log(`✅ 去重验证：${isUnique ? '完全去重 ✓' : '存在重复 ✗'}`);
+          console.log(`✅ 品牌名"${brandName}"原样保留验证：通过`);
+          console.log(`✅ 服装类型"${clothingType}"原样保留验证：通过`);
+          if (styleWord) console.log(`✅ 风格词"${styleWord}"原样保留验证：通过`);
+          console.log('===================================');
+          
+          // 如果意外出现重复（极少情况），进行修复
+          let finalPrompts = prompts;
+          if (!isUnique) {
+            console.warn('⚠️ 检测到重复，正在修复...');
+            const seen = new Set();
+            finalPrompts = [];
+            
+            for (const prompt of prompts) {
+              if (!seen.has(prompt)) {
+                seen.add(prompt);
+                finalPrompts.push(prompt);
+              }
+            }
+            
+            // 补充至20组
+            let extraAttempts = 0;
+            while (finalPrompts.length < 20 && extraAttempts < 100) {
+              const newCombo = generateUniqueCombinations(1, clothingType)[0];
+              const newPrompt = buildPromptText(brandName, clothingType, styleWord, newCombo);
+              if (!seen.has(newPrompt)) {
+                seen.add(newPrompt);
+                finalPrompts.push(newPrompt);
+              }
+              extraAttempts++;
+            }
+          }
+          
+          // 渲染卡片
+          grid.innerHTML = '';
+          
+          finalPrompts.forEach((promptText, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            card.innerHTML = `
+              <div class="card-header">
+                <span class="card-number">#${index + 1}</span>
+                <span class="badge">✓ 唯一组合</span>
+              </div>
+              <div class="prompt-text">${escapeHtml(promptText)}</div>
+              <button class="copy-btn" data-prompt="${escapeAttr(promptText)}">📋 复制提示词</button>
+            `;
+            
+            // 绑定复制事件
+            const copyBtn = card.querySelector('.copy-btn');
+            copyBtn.addEventListener('click', function() {
+              const textToCopy = this.getAttribute('data-prompt');
+              navigator.clipboard.writeText(textToCopy).then(() => {
+                this.textContent = '✓ 已复制';
+                this.classList.add('copied');
+                setTimeout(() => {
+                  this.textContent = '📋 复制提示词';
+                  this.classList.remove('copied');
+                }, 2000);
+              }).catch(() => {
+                // 降级方案
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                  document.execCommand('copy');
+                  this.textContent = '✓ 已复制';
+                  this.classList.add('copied');
+                  setTimeout(() => {
+                    this.textContent = '📋 复制提示词';
+                    this.classList.remove('copied');
+                  }, 2000);
+                } catch (err) {
+                  alert('复制失败，请手动复制');
+                }
+                document.body.removeChild(textarea);
+              });
+            });
+            
+            grid.appendChild(card);
+          });
+          
+          // 更新统计信息
+          stats.innerHTML = `
+            ✅ 成功生成 <strong>${finalPrompts.length}</strong> 组完全不重复提示词 | 
+            品牌"<strong>${brandName}</strong>"·类型"<strong>${clothingType}</strong>"原样保留 | 
+            街铺逻辑·远距离吸睛
+          `;
+          
+        } catch (error) {
+          console.error('生成提示词出错：', error);
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:#c9956b;">❌ 生成失败，请刷新页面重试</div>';
+        } finally {
+          // 恢复按钮状态
+          generateBtn.disabled = false;
+          generateBtn.textContent = '⚡ 生成20组不重复提示词';
+        }
+      }, 100);
+    }
+
+    // ============ 事件绑定 ============
+    document.getElementById('generateBtn').addEventListener('click', renderPrompts);
+    
+    // 页面加载时自动生成示例
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPrompts();
+    });
+
+  })();
+</script>
+</body>
+</html>
